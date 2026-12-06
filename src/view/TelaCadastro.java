@@ -107,7 +107,7 @@ public class TelaCadastro extends JFrame {
 
         // 2. SUBTÍTULO ("Junte-se à nossa...")
         gbcEsq.gridy = 1;
-        gbcEsq.insets = new Insets(-7, -16, 15, 0); // Ajusta o espaçamento do subtítulo individualmente!
+        gbcEsq.insets = new Insets(-6, -20, 15, 0); // Ajusta o espaçamento do subtítulo individualmente!
         panelEsquerda.add(lblSub, gbcEsq);
 
         panelCard.add(panelEsquerda);
@@ -317,7 +317,4 @@ public class TelaCadastro extends JFrame {
         return btn;
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new TelaCadastro().setVisible(true));
-    }
 }

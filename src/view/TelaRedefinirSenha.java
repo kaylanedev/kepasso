@@ -17,7 +17,6 @@ public class TelaRedefinirSenha extends JFrame {
     private JButton btnSalvar;
     
     private String emailUsuario;
-    private String codigoCorreto;
 
     private AuthController authController = new AuthController();
 
@@ -28,12 +27,11 @@ public class TelaRedefinirSenha extends JFrame {
     private final Color BG_CAMPO    = new Color(10, 14, 22);
     private final Color CINZA_TEXTO = new Color(160, 175, 200);
 
-    public TelaRedefinirSenha(String email, String codigoEnviado) {
+    public TelaRedefinirSenha(String email) {
         this.emailUsuario = email;
-        this.codigoCorreto = codigoEnviado;
 
         setTitle("KeyPasso - Nova Senha");
-        setSize(520, 560); // Aumentado para acomodar o quadro de regras
+        setSize(520, 560);
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -79,17 +77,18 @@ public class TelaRedefinirSenha extends JFrame {
         gbc.gridx = 0;
         gbc.insets = new Insets(4, 25, 4, 25);
 
-        JLabel lblTitulo = new JLabel("NOVA SENHA", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        lblTitulo.setForeground(BRANCO);
+        JLabel lblTitulo = new JLabel("<html><span style='color: #FFFFFF; letter-spacing: 1.5px;'>NOVA SENHA</span><span style='color: #FFE600;'><b>*</b></span></html>");
+        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 21));
         gbc.gridy = 0;
+        gbc.insets = new Insets(6, 25, 8, 25);
+        lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
         panelCard.add(lblTitulo, gbc);
-
+        
         // Bloco de texto informando as regras da senha
         JLabel lblRegras = new JLabel("<html><div style='background-color: #0A0E16; padding: 8px; border-radius: 6px; color: #A0AFC8; font-size: 10px;'>"
                 + "<b>Requisitos da senha:</b><br>"
                 + "• De 8 a 20 caracteres<br>"
-                + "• Minimo 1 letra maiúscula<br>"
+                + "• Mínimo 1 letra maiúscula<br>"
                 + "• Pelo menos 1 número<br>"
                 + "• Pelo menos 1 símbolo (!@#$%^&*...)"
                 + "</div></html>");
@@ -118,65 +117,30 @@ public class TelaRedefinirSenha extends JFrame {
 
         panelBackground.add(panelCard);
 
-        // Evento do Botão Salvar
+        // Evento do Botão Salvar -> Chama o AuthController e atualiza no MySQL!
         btnSalvar.addActionListener(e -> {
             String codigoDigitado = txtCodigo.getText().trim();
             String novaSenha = new String(txtNovaSenha.getPassword());
             String confirma = new String(txtConfirmaSenha.getPassword());
 
-            // 1. Validação do Código de Verificação
-            if (codigoCorreto != null && !codigoCorreto.isEmpty()) {
-                if (!codigoDigitado.equals(codigoCorreto)) {
-                    JOptionPane.showMessageDialog(this, "Código de verificação incorreto!", "Código Inválido", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-            }
+            String resultado = authController.redefinirSenha(emailUsuario, codigoDigitado, novaSenha, confirma);
 
-            // 2. Validação das Regras da Senha
-            String erroSenha = validarRegrasSenha(novaSenha);
-            if (erroSenha != null) {
-                JOptionPane.showMessageDialog(this, erroSenha, "Senha Inválida", JOptionPane.WARNING_MESSAGE);
-                return;
+            if ("OK".equals(resultado)) {
+                JOptionPane.showMessageDialog(this, "Senha redefinida com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
+                new TelaLogin().setVisible(true);
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, resultado, "Atenção", JOptionPane.WARNING_MESSAGE);
             }
-
-            // 3. Validação de Confirmação
-            if (!novaSenha.equals(confirma)) {
-                JOptionPane.showMessageDialog(this, "As senhas não coincidem!", "Erro", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-
-            // AQUI: Atualiza no banco MySQL a senha do emailUsuario
-            JOptionPane.showMessageDialog(this, "Senha redefinida com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
-            new TelaLogin().setVisible(true);
-            dispose();
         });
     }
 
-    public TelaRedefinirSenha() {
-        this("", "");
+    public TelaRedefinirSenha(String email, String codigoEnviado) {
+        this(email);
     }
 
-    /**
-     * Valida se a senha cumpre todos os requisitos de segurança.
-     * Retorna null se for válida, ou uma mensagem de erro caso contrário.
-     */
-    private String validarRegrasSenha(String senha) {
-        if (senha == null || senha.isEmpty() || senha.equals("Nova Senha")) {
-            return "Digite a nova senha!";
-        }
-        if (senha.length() < 8 || senha.length() > 20) {
-            return "A senha deve ter entre 8 e 20 caracteres!";
-        }
-        if (!senha.matches(".*[A-Z].*")) {
-            return "A senha deve conter no mínimo uma letra maiúscula!";
-        }
-        if (!senha.matches(".*[0-9].*")) {
-            return "A senha deve conter no mínimo um número!";
-        }
-        if (!senha.matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?].*")) {
-            return "A senha deve conter no mínimo um símbolo (!@#$%...)!";
-        }
-        return null;
+    public TelaRedefinirSenha() {
+        this("");
     }
 
     private JTextField criarCampoTexto(String placeholder) {
@@ -260,65 +224,57 @@ public class TelaRedefinirSenha extends JFrame {
         return field;
     }
 
-    private JButton criarBotaoEspelhado(String texto) {JButton btn = new JButton(texto) {
-        private static final long serialVersionUID = 1L;
+    private JButton criarBotaoEspelhado(String texto) {
+        JButton btn = new JButton(texto) {
+            private static final long serialVersionUID = 1L;
 
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            int w = getWidth();
-            int h = getHeight();
+                int w = getWidth();
+                int h = getHeight();
 
-            boolean hover = getModel().isRollover();
+                boolean hover = getModel().isRollover();
 
-            Color cor1 = hover ? new Color(0, 160, 255) : AZUL_BOTAO;
-            Color cor2 = hover ? new Color(0, 100, 220) : new Color(10, 80, 180);
+                Color cor1 = hover ? new Color(0, 160, 255) : AZUL_BOTAO;
+                Color cor2 = hover ? new Color(0, 100, 220) : new Color(10, 80, 180);
 
-            GradientPaint gp = new GradientPaint(0, 0, cor1, 0, h, cor2);
-            g2.setPaint(gp);
-            g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 14, 14));
+                GradientPaint gp = new GradientPaint(0, 0, cor1, 0, h, cor2);
+                g2.setPaint(gp);
+                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 14, 14));
 
-            // Reflexo espelhado na metade superior do botão
-            GradientPaint gpReflexo = new GradientPaint(
-                0, 0, new Color(255, 255, 255, 110),
-                0, h / 2, new Color(255, 255, 255, 15)
-            );
-            g2.setPaint(gpReflexo);
-            g2.fill(new RoundRectangle2D.Float(1, 1, w - 2, h / 2 - 1, 12, 12));
+                GradientPaint gpReflexo = new GradientPaint(
+                    0, 0, new Color(255, 255, 255, 110),
+                    0, h / 2, new Color(255, 255, 255, 15)
+                );
+                g2.setPaint(gpReflexo);
+                g2.fill(new RoundRectangle2D.Float(1, 1, w - 2, h / 2 - 1, 12, 12));
 
-            // Borda interna iluminada
-            g2.setColor(new Color(255, 255, 255, hover ? 160 : 90));
-            g2.setStroke(new BasicStroke(1.2f));
-            g2.draw(new RoundRectangle2D.Float(1, 1, w - 2, h - 2, 14, 14));
+                g2.setColor(new Color(255, 255, 255, hover ? 160 : 90));
+                g2.setStroke(new BasicStroke(1.2f));
+                g2.draw(new RoundRectangle2D.Float(1, 1, w - 2, h - 2, 14, 14));
 
-            // Centralização do texto
-            g2.setFont(getFont());
-            FontMetrics fm = g2.getFontMetrics();
-            int xText = (w - fm.stringWidth(getText())) / 2;
-            int yText = (h + fm.getAscent() - fm.getDescent()) / 2;
+                g2.setFont(getFont());
+                FontMetrics fm = g2.getFontMetrics();
+                int xText = (w - fm.stringWidth(getText())) / 2;
+                int yText = (h + fm.getAscent() - fm.getDescent()) / 2;
 
-            g2.setColor(BRANCO);
-            g2.drawString(getText(), xText, yText);
+                g2.setColor(BRANCO);
+                g2.drawString(getText(), xText, yText);
 
-            g2.dispose();
-        }
-    };
+                g2.dispose();
+            }
+        };
 
-    // Configurações essenciais para o Swing não desenhar o botão cinza padrão por baixo
-    btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
-    btn.setPreferredSize(new Dimension(0, 40));
-    btn.setContentAreaFilled(false);
-    btn.setBorderPainted(false);
-    btn.setFocusPainted(false);
-    btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btn.setPreferredSize(new Dimension(0, 40));
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-    return btn;}
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            new TelaEsqueceuSenha().setVisible(true);
-           
-        });
-    } 
+        return btn;
+    }
 }

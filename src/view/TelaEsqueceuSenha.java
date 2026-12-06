@@ -143,10 +143,10 @@ public class TelaEsqueceuSenha extends JFrame {
                     return;
                 }
 
-                // 2. Se o e-mail existe, gera o código e dispara o e-mail
+             // 2. Se o e-mail existe, gera o código, SALVA NO MYSQL e dispara o e-mail
                 SwingUtilities.invokeLater(() -> btnEnviar.setText("Enviando e-mail..."));
-                String codigo = EmailUtils.gerarCodigo();
-                boolean enviado = EmailUtils.enviarCodigoRecuperacao(email, codigo);
+                boolean enviado = authController.solicitarRecuperacaoSenha(email);
+         
 
                 // 3. Atualiza a tela com o resultado do envio
                 SwingUtilities.invokeLater(() -> {
@@ -159,7 +159,7 @@ public class TelaEsqueceuSenha extends JFrame {
                             "Sucesso", JOptionPane.INFORMATION_MESSAGE);
                         
                         // Passa o e-mail e o código gerado para a tela de redefinir
-                        new TelaRedefinirSenha(email, codigo).setVisible(true);
+                        new TelaRedefinirSenha(email).setVisible(true);
                         dispose();
                     } else {
                         JOptionPane.showMessageDialog(TelaEsqueceuSenha.this, 
@@ -273,6 +273,4 @@ public class TelaEsqueceuSenha extends JFrame {
         return btn;
     }
 
-  
-    
 }

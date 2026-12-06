@@ -274,13 +274,11 @@ public class TelaLogin extends JFrame {
             boolean autenticado = authController.autenticarUsuario(emailOuUsuario, senha);
 
             if (autenticado) {
-                JOptionPane.showMessageDialog(this, "Seja bem-vindo de volta ao KeyPasso!", "Login Efetuado", JOptionPane.INFORMATION_MESSAGE);
-                
-                // Abre a Tela Principal passando o e-mail/usuário informado
-                new TelaPrincipal(emailOuUsuario).setVisible(true);
+                // Abre a Tela Principal diretamente
+                new TelaPrincipal().setVisible(true);
                 dispose(); // Esconde/fecha a TelaLogin
             } else {
-                JOptionPane.showMessageDialog(this, "Usuário/E-mail ou senha incorretos!", "Erro de Autenticação", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Usuário/E-mail e senha incorretos ou não existe!", "Erro de Autenticação", JOptionPane.ERROR_MESSAGE);
             }
         });
 
