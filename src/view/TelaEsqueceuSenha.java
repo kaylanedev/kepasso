@@ -26,6 +26,7 @@ public class TelaEsqueceuSenha extends JFrame {
     private final Color BG_CARD     = new Color(15, 20, 28);
     private final Color BG_CAMPO    = new Color(10, 14, 22);
     private final Color CINZA_TEXTO = new Color(160, 175, 200);
+    private Image imagemFundo;
 
     public TelaEsqueceuSenha() {
         setTitle("KeyPasso - Recuperar Senha");
@@ -33,6 +34,13 @@ public class TelaEsqueceuSenha extends JFrame {
         setResizable(false);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        
+        try {
+            imagemFundo = new ImageIcon(getClass().getResource("/img/img.jpg")).getImage();
+        } catch (Exception e) {
+            System.out.println("Imagem de fundo não encontrada, usando degradê padrão.");
+        }
+        
 
         // Painel de Fundo com Gradiente
         JPanel panelBackground = new JPanel() {
@@ -42,10 +50,32 @@ public class TelaEsqueceuSenha extends JFrame {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
-                GradientPaint gp = new GradientPaint(0, 0, new Color(10, 14, 24), getWidth(), getHeight(), new Color(4, 6, 12));
-                g2.setPaint(gp);
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                if (imagemFundo != null) {
+                    g2.drawImage(imagemFundo, 0, 0, getWidth(), getHeight(), this);
+                    
+                    // Camada escura leve para manter o cartão central em destaque
+                    g2.setColor(new Color(6, 10, 18, 110));
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                } else {
+                    GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(10, 14, 24),
+                        getWidth(), getHeight(), new Color(4, 6, 12)
+                    );
+                    g2.setPaint(gp);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+
+                    RadialGradientPaint rgb = new RadialGradientPaint(
+                        new Point(120, 100),
+                        450f,
+                        new float[]{0.0f, 1.0f},
+                        new Color[]{new Color(0, 136, 255, 20), new Color(0, 0, 0, 0)}
+                    );
+                    g2.setPaint(rgb);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                }
+
                 g2.dispose();
             }
         };

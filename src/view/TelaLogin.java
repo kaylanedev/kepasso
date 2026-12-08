@@ -19,9 +19,11 @@ public class TelaLogin extends JFrame {
     private JButton btnLogin;
     private JButton btnOlhoSenha;
     private boolean senhaVisivel = false;
-
-    // Instância do Controller para Autenticação
+ // Adicione este atributo junto com as cores (perto da linha 25):
+    private Image imagemFundo;
+    
     private AuthController authController = new AuthController();
+
 
     // Cores exatas do design (Estilo Dark / Glassmorphism)
     private final Color AZUL_NEON   = new Color(0, 136, 255);
@@ -39,6 +41,13 @@ public class TelaLogin extends JFrame {
         setResizable(true);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        
+     // Carrega a imagem da pasta src/img/ (troque "fundo.png" pelo nome exato do seu arquivo)
+        try {
+            imagemFundo = new ImageIcon(getClass().getResource("/img/img.jpg")).getImage();
+        } catch (Exception e) {
+            System.out.println("Imagem de fundo não encontrada, usando degradê padrão.");
+        }
 
         // Fundo Escuro com Gradiente Sutil
         JPanel panelBackground = new JPanel() {
@@ -48,22 +57,31 @@ public class TelaLogin extends JFrame {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
-                GradientPaint gp = new GradientPaint(
-                    0, 0, new Color(10, 14, 24),
-                    getWidth(), getHeight(), new Color(4, 6, 12)
-                );
-                g2.setPaint(gp);
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                if (imagemFundo != null) {
+                    g2.drawImage(imagemFundo, 0, 0, getWidth(), getHeight(), this);
+                    
+                    // Camada escura leve para manter o cartão central em destaque
+                    g2.setColor(new Color(6, 10, 18, 110));
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                } else {
+                    GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(10, 14, 24),
+                        getWidth(), getHeight(), new Color(4, 6, 12)
+                    );
+                    g2.setPaint(gp);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
 
-                RadialGradientPaint rgb = new RadialGradientPaint(
-                    new Point(120, 100),
-                    450f,
-                    new float[]{0.0f, 1.0f},
-                    new Color[]{new Color(0, 136, 255, 20), new Color(0, 0, 0, 0)}
-                );
-                g2.setPaint(rgb);
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                    RadialGradientPaint rgb = new RadialGradientPaint(
+                        new Point(120, 100),
+                        450f,
+                        new float[]{0.0f, 1.0f},
+                        new Color[]{new Color(0, 136, 255, 20), new Color(0, 0, 0, 0)}
+                    );
+                    g2.setPaint(rgb);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                }
 
                 g2.dispose();
             }
@@ -221,16 +239,18 @@ public class TelaLogin extends JFrame {
         panelCabecalhoForm.add(panelTextoCabecalho);
 
         gbcDir.gridy = 0;
+        gbcDir.fill = GridBagConstraints.NONE;
         gbcDir.anchor = GridBagConstraints.WEST;
-        gbcDir.insets = new Insets(20, -50, 18, -20);
+        gbcDir.insets = new Insets(20, -100, 18, 0);
         panelDireita.add(panelCabecalhoForm, gbcDir);
 
+        gbcDir.fill = GridBagConstraints.HORIZONTAL;
         gbcDir.anchor = GridBagConstraints.CENTER;
 
         // Campo Usuário/E-mail
         txtUsuario = criarCampoTexto("Usuário ou E-mail");
         gbcDir.gridy = 1;
-        gbcDir.insets = new Insets(5, -50, 10, -20);
+        gbcDir.insets = new Insets(5, -100, 10, -40);
         panelDireita.add(txtUsuario, gbcDir);
 
         // Campo Senha com Olho
@@ -244,13 +264,13 @@ public class TelaLogin extends JFrame {
         panelSenhaContainer.add(btnOlhoSenha, BorderLayout.EAST);
 
         gbcDir.gridy = 2;
-        gbcDir.insets = new Insets(5, -50, 4, -35);
+        gbcDir.insets = new Insets(5, -100, 4, -60);
         panelDireita.add(panelSenhaContainer, gbcDir);
 
         // Botão Entrar
         btnLogin = criarBotaoEspelhado("Entrar");
         gbcDir.gridy = 4;
-        gbcDir.insets = new Insets(15, -15, 8, 40);
+        gbcDir.insets = new Insets(15, -22, 8, 15);
         panelDireita.add(btnLogin, gbcDir);
 
         // ==========================================
@@ -282,7 +302,8 @@ public class TelaLogin extends JFrame {
             }
         });
 
-        // Painel com Links
+        
+     // Painel com Links (alinhados um embaixo do outro)
         JPanel panelLinks = new JPanel();
         panelLinks.setLayout(new BoxLayout(panelLinks, BoxLayout.Y_AXIS));
         panelLinks.setOpaque(false);
@@ -291,8 +312,8 @@ public class TelaLogin extends JFrame {
         lblEsqueceu.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         lblEsqueceu.setForeground(CINZA_TEXTO);
         lblEsqueceu.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        lblEsqueceu.setAlignmentX(Component.CENTER_ALIGNMENT);
-        
+        lblEsqueceu.setAlignmentX(Component.CENTER_ALIGNMENT); // Centraliza um em relação ao outro
+
         lblEsqueceu.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -305,7 +326,7 @@ public class TelaLogin extends JFrame {
         lblCadastrar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lblCadastrar.setForeground(AZUL_NEON);
         lblCadastrar.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        lblCadastrar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        lblCadastrar.setAlignmentX(Component.CENTER_ALIGNMENT); // Centraliza um em relação ao outro
 
         lblCadastrar.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
@@ -319,20 +340,23 @@ public class TelaLogin extends JFrame {
         panelLinks.add(Box.createVerticalStrut(6));
         panelLinks.add(lblCadastrar);
 
+        // Move os DOIS juntos para a direita sem separar um do outro e sem mexer no resto da tela:
+        panelLinks.setBorder(BorderFactory.createEmptyBorder(0, 15, 0, 0));
+
         gbcDir.gridy = 5;
-        gbcDir.insets = new Insets(5, -15, 20, 40);
+        gbcDir.insets = new Insets(5, -22, 20, 20);
         panelDireita.add(panelLinks, gbcDir);
 
-        // Botões Redes Sociais
+     // Botões Redes Sociais
         JPanel panelRedes = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
         panelRedes.setOpaque(false);
 
-        panelRedes.add(criarBotaoSocial("Google", "https://google.com"));
-        panelRedes.add(criarBotaoSocial("Instagram", "https://instagram.com"));
-        panelRedes.add(criarBotaoSocial("GitHub", "https://github.com"));
-
+        
+        panelRedes.add(criarBotaoSocial("Instagram", "https://www.instagram.com/key.passo/"));
+        panelRedes.add(criarBotaoSocial("GitHub", "https://github.com/orgs/Key-Passo/dashboard"));
+        panelRedes.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
         gbcDir.gridy = 6;
-        gbcDir.insets = new Insets(-10, -15, 30, 35);
+        gbcDir.insets = new Insets(-10, -22, 10, 20);
         panelDireita.add(panelRedes, gbcDir);
 
         panelCard.add(panelDireita);

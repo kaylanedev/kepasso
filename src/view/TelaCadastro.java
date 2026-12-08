@@ -17,6 +17,7 @@ public class TelaCadastro extends JFrame {
     private JPasswordField txtConfirmaSenha;
     private JButton btnCadastrar;
     private JLabel lblVoltarLogin;
+    private Image imagemFundo;
 
     private AuthController authController = new AuthController();
 
@@ -34,6 +35,12 @@ public class TelaCadastro extends JFrame {
         setResizable(true);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        
+        try {
+            imagemFundo = new ImageIcon(getClass().getResource("/img/img.jpg")).getImage();
+        } catch (Exception e) {
+            System.out.println("Imagem de fundo não encontrada, usando degradê padrão.");
+        }
 
         JPanel panelBackground = new JPanel() {
             private static final long serialVersionUID = 1L;
@@ -42,17 +49,32 @@ public class TelaCadastro extends JFrame {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
-                GradientPaint gp = new GradientPaint(0, 0, new Color(10, 14, 24), getWidth(), getHeight(), new Color(4, 6, 12));
-                g2.setPaint(gp);
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                if (imagemFundo != null) {
+                    g2.drawImage(imagemFundo, 0, 0, getWidth(), getHeight(), this);
+                    
+                    // Camada escura leve para manter o cartão central em destaque
+                    g2.setColor(new Color(6, 10, 18, 110));
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                } else {
+                    GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(10, 14, 24),
+                        getWidth(), getHeight(), new Color(4, 6, 12)
+                    );
+                    g2.setPaint(gp);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
 
-                RadialGradientPaint rgb = new RadialGradientPaint(
-                    new Point(120, 100), 450f, new float[]{0.0f, 1.0f},
-                    new Color[]{new Color(0, 136, 255, 20), new Color(0, 0, 0, 0)}
-                );
-                g2.setPaint(rgb);
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                    RadialGradientPaint rgb = new RadialGradientPaint(
+                        new Point(120, 100),
+                        450f,
+                        new float[]{0.0f, 1.0f},
+                        new Color[]{new Color(0, 136, 255, 20), new Color(0, 0, 0, 0)}
+                    );
+                    g2.setPaint(rgb);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
+                }
+
                 g2.dispose();
             }
         };
@@ -119,11 +141,15 @@ public class TelaCadastro extends JFrame {
         gbcDir.fill = GridBagConstraints.HORIZONTAL;
         gbcDir.gridx = 0; gbcDir.insets = new Insets(4, 25, 4, 25);
 
-        JLabel lblTitulo = new JLabel("<html><span style='letter-spacing: 1.5px; color: #FFFFFF;'>CRIAR CONTA</span></span><span style='color: #FFE600;'><b>*</b></span></html>");
+        JLabel lblTitulo = new JLabel("<html><span style='letter-spacing: 1.5px; color: #FFFFFF;'>CRIAR CONTA</span><span style='color: #FFE600;'><b>*</b></span></html>");
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 22));
 
-        gbcDir.gridy = 0; gbcDir.insets = new Insets(-25, 25, 10, 25);
+        gbcDir.gridy = 0;
+        gbcDir.anchor = GridBagConstraints.WEST; // Alinha o texto à esquerda da célula
+        gbcDir.insets = new Insets(-20, -30, 10, 25); // -30 puxa para a esquerda alinhado com os campos
         panelDireita.add(lblTitulo, gbcDir);
+        
+        gbcDir.anchor = GridBagConstraints.CENTER;
 
         txtNome = criarCampoTexto("Nome Completo");
         gbcDir.gridy = 1;
